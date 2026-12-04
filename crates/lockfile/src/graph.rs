@@ -70,23 +70,39 @@ impl<'source> LockfileGraph<'source> {
     ///
     /// This method never panics.
     pub fn parse(source: &'source str) -> Result<Self, LockfileError> {
-        let documents: Vec<Value> =
-            serde_saphyr::from_multiple(source).map_err(LockfileError::Yaml)?;
-        let mut document = Value::Object(Map::new());
-        for next_document in documents {
-            let Some(next_fields) = next_document.as_object() else {
-                return Err(LockfileError::MissingPackages);
-            };
-            let Some(merged_fields) = document.as_object_mut() else {
-                return Err(LockfileError::MissingPackages);
-            };
-            for (key, value) in next_fields {
-                merge_yaml_value(
-                    merged_fields.entry(key.clone()).or_insert(Value::Null),
-                    value.clone(),
-                );
+        // Large monorepo lockfiles legitimately exceed serde-saphyr's default
+        // node/event budgets. Scale those two budgets with input size while
+        // retaining hard caps and all other parser safeguards.
+        let node_budget = source.len().saturating_mul(2).clamp(250_000, 2_000_000);
+        let event_budget = source.len().saturating_mul(8).clamp(1_000_000, 4_000_000);
+        let options = serde_saphyr::options! {
+            budget: serde_saphyr::budget! {
+                max_nodes: node_budget,
+                max_events: event_budget,
+            },
+        };
+        let document = if has_multiple_yaml_documents(source) {
+            let documents: Vec<Value> = serde_saphyr::from_multiple_with_options(source, options)
+                .map_err(LockfileError::Yaml)?;
+            let mut documents = documents.into_iter();
+            let mut document = documents
+                .next()
+                .unwrap_or_else(|| Value::Object(Map::new()));
+            for next_document in documents {
+                let Value::Object(next_fields) = next_document else {
+                    return Err(LockfileError::MissingPackages);
+                };
+                let Value::Object(merged_fields) = &mut document else {
+                    return Err(LockfileError::MissingPackages);
+                };
+                for (key, value) in next_fields {
+                    merge_yaml_value(merged_fields.entry(key).or_insert(Value::Null), value);
+                }
             }
-        }
+            document
+        } else {
+            serde_saphyr::from_str_with_options(source, options).map_err(LockfileError::Yaml)?
+        };
         let lock_packages = document
             .get("packages")
             .and_then(Value::as_object)
@@ -794,6 +810,12 @@ fn merge_yaml_value(target: &mut Value, incoming: Value) {
 fn normalize_identities(identities: &mut Vec<String>) {
     identities.sort();
     identities.dedup();
+}
+
+fn has_multiple_yaml_documents(source: &str) -> bool {
+    source
+        .lines()
+        .any(|line| line == "---" || line.starts_with("--- ") || line.starts_with("---\t"))
 }
 
 fn append_dependency_identities(

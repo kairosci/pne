@@ -26,23 +26,29 @@ fn runs_a_real_child_and_captures_its_exit_status_and_output() {
         .unwrap_or_else(|error| panic!("current test executable path: {error}"));
     let working_directory =
         tempfile::tempdir().unwrap_or_else(|error| panic!("temporary child directory: {error}"));
+    let working_directory_path = std::fs::canonicalize(working_directory.path())
+        .unwrap_or_else(|error| panic!("canonicalize temporary child directory: {error}"));
     let output = ProcessCommandBuilder::new(executable)
         .argument("--exact")
         .argument("runs_a_real_child_and_captures_its_exit_status_and_output")
         .argument("--nocapture")
-        .current_directory(working_directory.path())
+        .current_directory(&working_directory_path)
         .environment_variable("PNE_PROCESS_PROBE", "1")
         .environment_variable("PNE_PROCESS_VALUE", "injected")
         .environment_variable(
             "PNE_PROCESS_DIRECTORY",
-            working_directory
-                .path()
+            working_directory_path
                 .to_str()
                 .unwrap_or_else(|| panic!("child directory path")),
         )
         .output()
         .unwrap_or_else(|error| panic!("run child process: {error}"));
-    assert!(output.success);
+    assert!(
+        output.success,
+        "child exited with {:?}: {}",
+        output.status,
+        String::from_utf8_lossy(&output.stderr)
+    );
     assert_eq!(output.status, Some(0));
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(stdout.contains("runs_a_real_child_and_captures_its_exit_status_and_output"));
