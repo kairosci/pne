@@ -1222,6 +1222,7 @@ name = "lockfile"
 version = "0.1.0"
 dependencies = [
  "cas",
+ "criterion",
  "semver",
  "serde",
  "serde-saphyr",
