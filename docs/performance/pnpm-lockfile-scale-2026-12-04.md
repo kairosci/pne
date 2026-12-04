@@ -14,16 +14,17 @@ fixture at node 250,001. Input-size-scaled node and event budgets, with hard
 caps of 2 million nodes and 4 million events, allow the fixture to parse while
 leaving depth, alias, scalar-size, and input-size limits enabled.
 
-On 2026-12-04, Criterion measured these intervals on one Linux x86-64 host:
+On 2026-12-04, Criterion measured these intervals on one Linux x86-64 host
+after competing Cargo work had finished:
 
 | Importers | Parser time interval | Median |
 | ---: | ---: | ---: |
-| 250 | 128.85–247.30 ms | 182.14 ms |
-| 1,000 | 874.93 ms–1.1807 s | 1.0249 s |
-| 5,000 | 2.8227–5.2237 s | 3.8853 s |
+| 250 | 59.282–61.872 ms | 60.204 ms |
+| 1,000 | 246.41–265.84 ms | 254.78 ms |
+| 5,000 | 1.2372–1.3075 s | 1.2706 s |
 
-These samples were collected while another pnpm checkout was compiling and
-running Rust work. Criterion flagged a possible regression at 1,000 importers;
-the host was contended, so these numbers are a functional scale baseline, not a
-clean performance comparison. Repeat on an idle, representative CI host before
-using them to set a support target or claim a speedup.
+The 1,000- and 5,000-importer medians scale close to the 5x increase in
+importers. These are repeatable local measurements, not universal throughput
+claims. The sample size is small and the fixture is synthetic; repeat on
+representative CI hardware and real pnpm lockfiles before setting support
+targets or claiming a general speedup.
