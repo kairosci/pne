@@ -1,0 +1,58 @@
+[workspace]
+members = [
+    "crates/core",
+    "crates/cas",
+    "crates/tarball",
+    "crates/lockfile",
+    "crates/node-compat",
+    "crates/sea",
+    "crates/v8-engine",
+    "crates/cli",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "UNLICENSED"
+
+[workspace.dependencies]
+async-fs = "2.2"
+base64 = "0.23"
+blake3 = "1.8"
+hex = "0.4"
+hmac = "0.12.1"
+getrandom = "0.2.17"
+libc = "0.2.191"
+windows-sys = { version = "0.61.2", features = ["Wdk_System_SystemServices", "Win32_Foundation", "Win32_System_Threading"] }
+flate2 = "1.1"
+semver = { version = "1.0", features = ["serde"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0", features = ["preserve_order"] }
+serde-saphyr = "2.2"
+sha2 = "0.10"
+sysinfo = { version = "0.40.5", default-features = false, features = ["system"] }
+subtle = "2.6"
+reflink-copy = "0.1.33"
+tempfile = "3.27"
+thiserror = "2.0"
+tar = "0.4"
+url = "2.5"
+oxc = { version = "=0.155.0", features = ["ast_visit", "codegen", "semantic", "transformer"] }
+tsr_arena = "=0.4.0"
+tsr_bundled = "=0.4.0"
+tsr_compiler = "=0.4.0"
+tsr_core = "=0.4.0"
+tsr_embed = "=0.4.0"
+tsr_jsstring = "=0.4.0"
+tsr_tsoptions = "=0.4.0"
+tsr_vfs = "=0.4.0"
+v8 = "=158.0.0"
+zstd = "0.13"
+
+[workspace.lints.rust]
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+expect_used = "deny"
+unwrap_used = "deny"

@@ -1,0 +1,36 @@
+[package]
+name = "node-compat"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Rust-native selective Node.js compatibility modules for PNE"
+
+[dependencies]
+async-fs.workspace = true
+cas = { path = "../cas" }
+base64.workspace = true
+blake3.workspace = true
+hex.workspace = true
+hmac.workspace = true
+getrandom.workspace = true
+libc.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+ureq = "3.5.2"
+url.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+[target.'cfg(any(unix, windows))'.dependencies]
+sysinfo.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+async-executor = "1.14"
+futures-lite = "2.6"
+tempfile.workspace = true

@@ -1,0 +1,19 @@
+[package]
+name = "core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Typestate runtime lifecycle and JavaScript module graph interfaces for PNE"
+
+[lib]
+name = "engine_core"
+
+[dependencies]
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

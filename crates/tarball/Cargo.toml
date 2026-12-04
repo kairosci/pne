@@ -1,0 +1,23 @@
+[package]
+name = "tarball"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Streaming compressed package ingestion for PNE"
+
+[dependencies]
+cas = { path = "../cas" }
+flate2.workspace = true
+sha2.workspace = true
+tar.workspace = true
+thiserror.workspace = true
+zstd.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+lockfile = { path = "../lockfile" }
+engine_core = { package = "core", path = "../core" }
+serde_json.workspace = true
+tempfile.workspace = true

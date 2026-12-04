@@ -1,0 +1,117 @@
+name: Release artifacts
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            exe_suffix: ''
+            use_cross: false
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            exe_suffix: ''
+            use_cross: false
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-musl
+            exe_suffix: ''
+            use_cross: true
+          - os: ubuntu-24.04
+            target: aarch64-unknown-linux-musl
+            exe_suffix: ''
+            use_cross: true
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            exe_suffix: ''
+            use_cross: false
+          - os: macos-15
+            target: aarch64-apple-darwin
+            exe_suffix: ''
+            use_cross: false
+          - os: windows-2025
+            target: x86_64-pc-windows-msvc
+            exe_suffix: '.exe'
+            use_cross: false
+          - os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            exe_suffix: '.exe'
+            use_cross: false
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Install cross
+        if: matrix.use_cross
+        run: cargo install cross --version 0.2.5 --locked
+      - name: Build executable
+        env:
+          TARGET: ${{ matrix.target }}
+          USE_CROSS: ${{ matrix.use_cross }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$USE_CROSS" == "true" ]]; then
+            cross build --locked --release --target "$TARGET" -p cli --bin pne
+          else
+            cargo build --locked --release --target "$TARGET" -p cli --bin pne
+          fi
+      - name: Package executable and README
+        id: package
+        env:
+          TARGET: ${{ matrix.target }}
+          EXE_SUFFIX: ${{ matrix.exe_suffix }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          package_dir="$RUNNER_TEMP/pne-package"
+          mkdir -p "$package_dir"
+          cp "target/$TARGET/release/pne$EXE_SUFFIX" "$package_dir/"
+          cp README.md "$package_dir/"
+          archive="pne-${RELEASE_TAG}-${TARGET}.tar.gz"
+          tar -czf "$RUNNER_TEMP/$archive" -C "$package_dir" .
+          echo "archive=$RUNNER_TEMP/$archive" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pne-${{ matrix.target }}
+          path: ${{ steps.package.outputs.archive }}
+          if-no-files-found: error
+          compression-level: 0
+
+  draft-release:
+    name: Create draft release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pne-*
+          path: dist
+          merge-multiple: true
+      - name: Create draft release with checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum dist/*.tar.gz > dist/SHA256SUMS
+          gh release create "$RELEASE_TAG" dist/* \
+            --draft \
+            --verify-tag \
+            --generate-notes

@@ -1,0 +1,22 @@
+[package]
+name = "sea"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Self-extracting application payload support for PNE"
+
+[lib]
+name = "sea"
+
+[dependencies]
+blake3.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

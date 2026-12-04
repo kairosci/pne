@@ -1,0 +1,27 @@
+[package]
+name = "v8-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "V8 JavaScript engine backend for PNE"
+
+[lib]
+name = "v8_engine"
+
+[[bench]]
+name = "runtime"
+harness = false
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+hex.workspace = true
+engine_core = { package = "core", path = "../core" }
+node-compat = { path = "../node-compat" }
+serde_json.workspace = true
+v8.workspace = true
+
+[dev-dependencies]
+criterion = "0.8.2"

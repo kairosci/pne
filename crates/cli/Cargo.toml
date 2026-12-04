@@ -1,0 +1,46 @@
+[package]
+name = "cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Standalone Performant Node Engine command line interface"
+
+[[bin]]
+name = "pne"
+path = "src/main.rs"
+
+[dependencies]
+cas = { path = "../cas" }
+engine_core = { package = "core", path = "../core" }
+lockfile = { path = "../lockfile" }
+node-compat = { path = "../node-compat" }
+oxc.workspace = true
+sea = { path = "../sea" }
+serde_json.workspace = true
+tsr_arena.workspace = true
+tsr_bundled.workspace = true
+tsr_compiler.workspace = true
+tsr_core.workspace = true
+tsr_embed.workspace = true
+tsr_jsstring.workspace = true
+tsr_tsoptions.workspace = true
+tsr_vfs.workspace = true
+tarball = { path = "../tarball" }
+tempfile.workspace = true
+thiserror.workspace = true
+url.workspace = true
+v8-engine = { path = "../v8-engine" }
+
+[[bench]]
+name = "startup"
+harness = false
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+cas = { path = "../cas" }
+criterion = "0.8.2"
+flate2.workspace = true
+tar.workspace = true
+tempfile.workspace = true
